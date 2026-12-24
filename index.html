@@ -18,7 +18,9 @@
   header.solid{backdrop-filter:none}
   section>.desk,section>.reveal,.cities,.campus,.mountains{animation:none}
   .reveal{transition:opacity .42s ease,transform .5s cubic-bezier(.2,.7,.2,1)}
-  .ready .waiting .reveal{transform:translateY(14px)}
+  /* A page transition owns visibility, even if the shared observer reports late. */
+  .ready main section.waiting .reveal{opacity:1;transform:none;transition:none}
+  .departing{z-index:2;pointer-events:none;background:var(--paper)}
   .timeline h3{transform-origin:left center}
   header,main,footer,.stream,.stream button{touch-action:pinch-zoom}
   section,footer{min-height:0;height:100vh;height:100dvh;scroll-snap-align:start;scroll-snap-stop:always}
@@ -143,7 +145,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     const links=all('#contact .links a'),labels=links.map(a=>a.textContent);
     links.forEach(a=>a.textContent=a.textContent.replace(/\s*↗$/,''));
     const effects=new WeakMap();
-    // Shared timing keeps the image and type responses in sync.
+    // Type returns a little sooner than the illustrations.
     function bindTap(el,color,zoom){
       el.addEventListener('click',()=>{
         effects.get(el)?.cancel();
@@ -153,7 +155,7 @@ document.addEventListener('DOMContentLoaded',()=>{
         if(!color&&reduced.matches)return;
         effects.set(el,el.animate([
           {...rest,easing:'ease-out'},{...peak,offset:.37,easing:'ease-in-out'},rest
-        ],{duration:reduced.matches?300:800}));
+        ],{duration:reduced.matches?300:(color?740:800)}));
       },opts);
     }
     bindTap($('.brand'),'#b5482d',false);
@@ -174,7 +176,39 @@ document.addEventListener('DOMContentLoaded',()=>{
       if(reduced.matches||!dest.animate){
         window.scrollTo({top:target,behavior:'instant'});return;
       }
-      // Slide only the two visible sheets. Commit the scroll position once at rest.
+      if(nearest.id!=='contact'&&dest.id!=='contact'){
+        // Land first. Only the outgoing layer is repositioned, so the incoming
+        // page never has to jump from a transformed position to its real one.
+        const root=document.documentElement;
+        root.classList.add('paging');
+        nearest.classList.add('departing','sliding');
+        dest.classList.add('sliding');
+        const hold='translate3d(0,'+(target-nearest.offsetTop)+'px,0)';
+        const out=nearest.animate([
+          {transform:hold,opacity:1,easing:'cubic-bezier(.4,0,.32,1)'},
+          {transform:hold,opacity:0,offset:.68},
+          {transform:hold,opacity:0}
+        ],{duration:820,fill:'both'});
+        const enter=dest.animate([
+          {opacity:0},{opacity:0,offset:.17,easing:'cubic-bezier(.28,.04,.2,1)'},{opacity:1}
+        ],{duration:820,fill:'both'});
+        const lift=Array.from(dest.children,child=>child.animate([
+          {translate:'0 '+(direction*18)+'px'},{translate:'0 0'}
+        ],{duration:820,easing:'cubic-bezier(.26,.12,.18,1)',fill:'both'}));
+        window.scrollTo({top:target,behavior:'instant'});
+        settle=()=>{
+          enter.onfinish=null;
+          dest.classList.remove('waiting');
+          for(const animation of [out,enter,...lift])animation.cancel();
+          nearest.classList.remove('departing','sliding');
+          dest.classList.remove('sliding');
+          root.classList.remove('paging');
+          settle=null;track();
+        };
+        enter.onfinish=settle;
+        return;
+      }
+      // Preserve the full-height slide into and out of Contact.
       const root=document.documentElement;
       root.classList.add('paging');
       const pair=[nearest,dest];
