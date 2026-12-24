@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f8f5f0">
+<title>Ian Liu · Cornell University</title>
+<meta name="description" content="Ian Liu, Economics and Statistics at Cornell University. Experience in finance and a gallery of travel photographs.">
+<link rel="stylesheet" href="style.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<script src="gallery.js" defer></script><script src="site.js" defer></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+  <!-- Keep the original ink channels. Only the light paper loses opacity. -->
+  <filter id="ink" color-interpolation-filters="sRGB">
+   <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  -2.5 -3.5 0 0 5.18"/>
+   <feComposite in2="SourceGraphic" operator="in"/>
+  </filter>
+ <clipPath id="landscape" clipPathUnits="objectBoundingBox">
+   <path d="M.03 .34 Q.03 .313 .048 .295 L.134 .195 L.15 0 H.78 L.886 .191 L.915 .214 Q.928 .226 .928 .252 V.847 Q.928 .897 .897 .897 H.062 Q.03 .897 .03 .847 Z"/>
+   <rect x=".15" width=".63" height="1"/>
+  </clipPath>
+ </defs>
+</svg>
+<header><a class="brand" href="#home">Ian Liu</a>
+<button class="menu" aria-controls="nav" aria-expanded="false">Menu</button>
+<nav id="nav"><a href="#home">About</a><a href="#experience">Experience</a><a href="#education">Education</a><a href="#photography">Photography</a><a href="#interests">Interests</a><a href="#contact">Contact</a></nav></header>
+<main>
+<section id="home" aria-labelledby="name"><div class="reveal" id="about"><h1 id="name">Ian Liu</h1><p>Sophomore at Cornell majoring in Economics and Statistics</p></div><div class="desk" role="img" aria-label="An illustrated desk with a laptop, a camera, the Forbidden City, books, a Go board and a snowboard, with a geometric balance above the right side of the laptop"></div>
+<a href="#experience" class="down" aria-label="Scroll to experience"><svg viewBox="0 0 32 44" width="28" height="38" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M16 2v35M6 27l10 10 10-10"/></svg></a></section>
+
+<section id="experience"><div class="cities" aria-hidden="true"><img src="assets/harbour.webp" alt="" style="animation-delay:-36s"><img src="assets/ny.webp" alt="" style="animation-delay:-30s"><img src="assets/sf.webp" alt="" style="animation-delay:-24s"><img src="assets/dallas.webp" alt="" style="animation-delay:-18s"><img src="assets/austin.webp" alt="" style="animation-delay:-12s"><img src="assets/shanghai.webp" alt="" style="animation-delay:-6s"></div><div class="reveal"><h2>Experience</h2>
+<ol class="timeline">
+<li><div><h3>Stonegate Capital Partners</h3><span>Investment Banking Intern</span><small>Dallas, TX</small></div><i></i><time datetime="2025-10">Oct 2025</time></li>
+<li><div><h3><abbr title="Independent Investment Bankers Corp.">IIBC</abbr></h3><span>Investment Banking Intern</span><small>Austin, TX</small></div><i></i><time datetime="2026-01">Jan 2026</time></li>
+<li><div><h3>E Squared</h3><span>Venture Capital Intern</span><small>San Francisco, CA</small></div><i></i><time datetime="2026-06">Jun 2026</time></li>
+<li><div><h3>Manulife Investments</h3><span>Investment Management Intern</span><small>Hybrid</small></div><i></i><time datetime="2026-07">Jul 2026</time></li>
+<li><div><h3>J.P. Morgan</h3><span>Incoming Summer Analyst</span><small>Hong Kong</small></div><i></i><time>Summer 2027</time></li>
+</ol></div></section>
+<section id="education" class="cover"><div class="reveal"><h2>Cornell University</h2><h3>Economics &amp; Statistics</h3><p>Ithaca, New York · Class of 2029</p></div><div class="campus" aria-hidden="true"><i></i></div></section>
+<section id="photography" class="cover"><h2 class="reveal">Photography &amp; Travel</h2><div class="mountains" role="img" aria-label="A winding road through the mountains beside a turquoise lake"></div><a class="gallery-link" href="#frames">View the gallery <span aria-hidden="true">↓</span></a></section>
+<section id="frames"><div class="reveal"><div class="toolbar"><h2>Gallery</h2><div class="controls"><output aria-live="off"></output><button class="play" aria-label="Pause gallery"></button><button aria-label="Previous photograph">←</button><button aria-label="Next photograph">→</button></div></div>
+<div class="viewport" role="group" aria-label="Travel photographs"><div class="rail"></div></div></div></section>
+<section id="interests"><div class="reveal"><h2>Beyond the desk</h2>
+<div class="grid"><article><img src="assets/go.webp" alt="Black and white stones on a Go board"><h3>Go</h3></article><article><img src="assets/snow.webp" alt="A rider carving through powder"><h3>Snowboarding</h3></article><article><img src="assets/disc.webp" alt="An orange flying disc"><h3>Frisbee</h3></article></div></div></section>
+</main>
+<footer id="contact"><div class="reveal"><h2>Contact</h2><div class="links"><a href="mailto:yl3993@cornell.edu">yl3993@cornell.edu ↗</a><a href="https://www.linkedin.com/in/ian-liu-b09185380" target="_blank" rel="noopener">LinkedIn ↗</a></div></div>
+<div class="end"><span>© <span id="year"></span> Ian Liu</span><a href="#home">Back to top ↑</a></div></footer>
+<dialog aria-label="Photograph viewer"><button class="close" aria-label="Close viewer">×</button><img alt=""><div class="toolbar"><button aria-label="Previous image">←</button><span></span><button aria-label="Next image">→</button></div><div class="pointer" aria-hidden="true"><b></b><i></i></div></dialog>
+<div class="pointer" aria-hidden="true"><b></b><i></i></div>
+</body></html>
