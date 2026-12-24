@@ -12,7 +12,12 @@
 <script src="gallery.js" defer></script><script src="site.js" defer></script>
 <style media="(pointer:coarse) and (max-width:739px), (pointer:coarse) and (max-height:500px) and (max-width:960px)">
   :root{scroll-snap-type:y mandatory;overscroll-behavior-y:none}
-  :root.phone-turn{scroll-snap-type:none;scroll-behavior:auto}
+  /* Let the browser move each page as one surface. */
+  header.solid{backdrop-filter:none}
+  section>.desk,section>.reveal,.cities,.campus,.mountains{animation:none}
+  .reveal{transition:opacity .42s ease,transform .5s cubic-bezier(.2,.7,.2,1)}
+  .ready .waiting .reveal{transform:translateY(14px)}
+  .timeline h3{transform-origin:left center}
   header,main,footer,.stream,.stream button{touch-action:pinch-zoom}
   section,footer{min-height:0;height:100vh;height:100dvh;scroll-snap-align:start;scroll-snap-stop:always}
   header{height:70px}
@@ -29,7 +34,7 @@
   nav.open{opacity:1;visibility:visible;pointer-events:auto;transform:none;transition-delay:0s}
   header:has(.open){background:var(--paper);color:var(--ink)}
   header .brand:hover,header.dark .brand:hover,.timeline h3:hover{color:inherit}
-  .brand,.timeline h3,.grid img,.mountains{cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .brand,.timeline h3,#name,#experience h2,#education h2,#photography h2,#interests h2,.grid h3,.grid img,.mountains{cursor:pointer;-webkit-tap-highlight-color:transparent}
   #experience{padding:76px 5vw min(16dvh,33vw)}
   #experience h2,#interests h2{font-size:clamp(32px,5.6dvh,46px)}
   .timeline{margin-top:2dvh;height:min(60dvh,calc(77dvh - 86px));display:grid;grid-template-rows:repeat(5,1fr);grid-template-columns:1fr}
@@ -143,36 +148,32 @@ document.addEventListener('DOMContentLoaded',()=>{
         {duration:reduced.matches?220:670,easing:'cubic-bezier(.28,.12,.38,1)'});
       effects.set(el,effect);
     }
-    for(const el of all('.brand,.timeline h3')){
-      el.addEventListener('click',()=>pulse(el,'color',el=== $('.brand')?'#b5482d':'#BF592E'),opts);
+    const brand=$('.brand');
+    brand.addEventListener('click',()=>pulse(brand,'color','#b5482d'),opts);
+    for(const el of all('.timeline h3,#name,#experience h2,#education h2,#photography h2,#interests h2,.grid h3')){
+      el.addEventListener('click',()=>{
+        effects.get(el)?.cancel();
+        const rest={color:getComputedStyle(el).color,scale:'1'};
+        const lit={color:'#BF592E',scale:reduced.matches?'1':'1.035'};
+        effects.set(el,el.animate([
+          {...rest,easing:'ease-out'},{...lit,offset:.26},
+          {...lit,offset:.52,easing:'ease-in-out'},rest
+        ],{duration:reduced.matches?450:950}));
+      },opts);
     }
     for(const el of all('.grid img,.mountains')){
       el.addEventListener('click',()=>{if(!reduced.matches)pulse(el,'transform','scale(1.035)')},opts);
     }
 
     // Lock the axis once. A flick and a long drag both advance one sheet.
-    const root=document.documentElement,capture={...opts,capture:true};
-    let gesture=null,turn=0,ignoreClick=false;
-    function finishTurn(){
-      cancelAnimationFrame(turn);turn=0;
-      root.classList.remove('phone-turn');
-    }
+    const capture={...opts,capture:true};
+    let gesture=null,ignoreClick=false;
     function flip(direction){
-      if(turn)return;
       const from=scrollY;
       const nearest=pages.reduce((a,b)=>Math.abs(b.offsetTop-from)<Math.abs(a.offsetTop-from)?b:a);
       const dest=pages[pages.indexOf(nearest)+direction]||nearest;
-      if(dest.offsetTop===from)return;
-      root.classList.add('phone-turn');
-      const startTime=performance.now();
-      function step(now){
-        const t=reduced.matches?1:Math.min(1,Math.max(0,(now-startTime)/560));
-        const ease=t*t*t*(10+t*(6*t-15));
-        window.scrollTo({top:from+(dest.offsetTop-from)*ease,behavior:'instant'});
-        if(t<1)turn=requestAnimationFrame(step);
-        else finishTurn();
-      }
-      turn=requestAnimationFrame(step);
+      // One native scroll per swipe. Keep snapping active and avoid per-frame layout reads.
+      if(dest.offsetTop!==from)window.scrollTo({top:dest.offsetTop,behavior:reduced.matches?'instant':'smooth'});
     }
     document.addEventListener('pointerdown',e=>{
       ignoreClick=false;gesture=null;
@@ -194,7 +195,6 @@ document.addEventListener('DOMContentLoaded',()=>{
     document.addEventListener('pointercancel',()=>{gesture=null},capture);
     document.addEventListener('click',e=>{
       if(ignoreClick&&e.detail){e.preventDefault();e.stopImmediatePropagation();ignoreClick=false}
-      else if(e.target.closest('a[href^="#"]')&&turn)finishTurn();
     },capture);
 
     // Reuse the shuffled originals and viewer. Each strip has an independent velocity.
@@ -204,7 +204,7 @@ document.addEventListener('DOMContentLoaded',()=>{
       windowEl.className='stream';
       windowEl.append(belt);gallery.append(windowEl);
       const items=photos.map((_,i)=>i).filter(i=>i%3===row);
-      const drift=row===1 ? .014 : -.014;
+      const drift=row===1 ? .013 : -.013;
       let phase=0,span=0,drag=null,speed=drift,blockUntil=0;
       for(let copy=0;copy<6;copy++)for(const i of items){
         const b=rail.children[i+size].cloneNode(true);
@@ -277,7 +277,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     gallery.addEventListener('click',refresh,opts);
     reduced.addEventListener('change',refresh,opts);
     cleanup=()=>{
-      finishTurn();controller.abort();watch.disconnect();cancelAnimationFrame(raf);
+      controller.abort();watch.disconnect();cancelAnimationFrame(raf);
       strips.forEach(s=>s.dispose());links.forEach((a,i)=>a.textContent=labels[i]);
       toggle(false);measure();track();
     };
