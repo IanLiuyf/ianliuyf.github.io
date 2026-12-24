@@ -10,6 +10,76 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <script src="gallery.js" defer></script><script src="site.js" defer></script>
+<style media="(pointer:coarse) and (max-width:739px), (pointer:coarse) and (max-height:500px) and (max-width:960px)">
+  :root{scroll-snap-type:y mandatory;overscroll-behavior-y:none}
+  section,footer{min-height:0;height:100vh;height:100dvh;scroll-snap-align:start;scroll-snap-stop:always}
+  header{height:70px}
+  .menu{display:block}
+  nav,nav.open{
+    display:grid;position:absolute;top:calc(100% - 1px);left:0;width:100%;
+    justify-items:start;padding:22px var(--pad) 36px;gap:min(3dvh,24px);
+    font-size:18px;background:var(--paper);color:var(--ink);
+  }
+  nav{
+    opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-10px);
+    transition:opacity .28s,transform .38s cubic-bezier(.22,.7,.28,1),visibility 0s .38s;
+  }
+  nav.open{opacity:1;visibility:visible;pointer-events:auto;transform:none;transition-delay:0s}
+  header:has(.open){background:var(--paper);color:var(--ink)}
+  header .brand:hover,header.dark .brand:hover,.timeline h3:hover{color:inherit}
+  .brand,.timeline h3,.grid img,.mountains{cursor:pointer;-webkit-tap-highlight-color:transparent}
+  #experience{padding:76px 5vw min(16dvh,33vw)}
+  #experience h2,#interests h2{font-size:clamp(32px,5.6dvh,46px)}
+  .timeline{margin-top:2dvh;height:min(60dvh,calc(77dvh - 86px));display:grid;grid-template-rows:repeat(5,1fr);grid-template-columns:1fr}
+  .timeline li{min-height:0}
+  #education{text-align:center;justify-items:center;padding:74px 0 5dvh;row-gap:clamp(32px,10dvh,100px)}
+  #education h2{font-size:clamp(32px,9vw,55px)}
+  .campus{position:relative;inset:auto;transform:none;--fade:none;width:min(88vw,66dvh);margin-left:min(5vw,3.8dvh)}
+  #frames{align-items:start;padding:calc(76px + 4dvh) 0 0}
+  #frames .toolbar{margin:0 0 6dvh;text-align:left}
+  #frames .controls,#frames .viewport,dialog .toolbar{display:none}
+  .stream{overflow:clip;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
+  .stream+.stream{margin-top:12px}
+  .stream>div{display:flex;width:max-content;gap:12px;will-change:transform}
+  .stream button{flex:none;touch-action:pan-y pinch-zoom}
+  .stream img{display:block;width:auto;height:min(29dvh,60vw);border-radius:13px;pointer-events:none}
+  #interests{padding-block:78px 4dvh}
+  .grid img{max-height:20dvh;object-fit:contain}
+  @media(max-height:660px){
+    #experience{padding-top:70px;padding-bottom:12dvh}
+    .cities{height:12dvh}
+    .timeline{height:calc(86dvh - 110px);line-height:1.25}
+    .timeline h3{font-size:16px}
+    .timeline small,.timeline span{font-size:11px}
+    #interests .grid{gap:12px;margin-top:3dvh}
+    #education{row-gap:6dvh}
+    #photography{row-gap:5dvh}
+    .mountains{width:min(86vw,67dvh)}
+  }
+  @media(max-height:500px){
+    header{height:50px}
+    nav,nav.open{grid-template-columns:1fr 1fr;padding-block:12px 22px}
+    #home,#photography,#education,#interests,footer{padding-block:52px 32px;row-gap:2dvh}
+    h1,#education h2,.cover h2,#experience h2,#frames h2,#interests h2{font-size:clamp(24px,8dvh,38px)}
+    #about p{max-width:none;font-size:14px}
+    .desk,.mountains,.campus{width:70dvh;margin:0}
+    #education h3{margin:5px 0;font-size:19px}
+    .gallery-link{padding:0}
+    #experience{padding:54px 3vw 10dvh}
+    .timeline{height:calc(80dvh - 62px);margin-top:1dvh;width:100%;max-width:640px}
+    .timeline li{grid-template-columns:20% 6% 74%}
+    .timeline li div{display:flex;align-items:center;gap:1vw;justify-self:stretch;justify-content:space-between}
+    .timeline h3{font-size:clamp(11px,2vw,16px)}
+    .timeline time,.timeline small,.timeline span{font-size:clamp(9px,1.45vw,12px)}
+    .timeline li:not(:last-child) i:after{height:calc(100% - 18px);top:calc(50% + 9px)}
+    #frames{padding-top:54px}
+    #frames .toolbar{margin-bottom:3dvh}
+    #interests .grid{grid-template-columns:repeat(3,1fr)}
+    .grid article{display:grid;justify-items:center;gap:6px}
+    .grid img{width:auto;max-width:26vw;max-height:37dvh}
+    .grid h3{margin:0;font-size:20px}
+  }
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -51,4 +121,117 @@
 <div class="end"><span>© <span id="year"></span> Ian Liu</span><a href="#home">Back to top ↑</a></div></footer>
 <dialog aria-label="Photograph viewer"><button class="close" aria-label="Close viewer">×</button><img alt=""><div class="toolbar"><button aria-label="Previous image">←</button><span></span><button aria-label="Next image">→</button></div><div class="pointer" aria-hidden="true"><b></b><i></i></div></dialog>
 <div class="pointer" aria-hidden="true"><b></b><i></i></div>
+<script id="phone">
+document.addEventListener('DOMContentLoaded',()=>{
+  const phone=matchMedia('(pointer:coarse) and (max-width:739px), (pointer:coarse) and (max-height:500px) and (max-width:960px)');
+  let cleanup;
+  function configure(){
+    if(!phone.matches){cleanup?.();cleanup=null;return}
+    if(cleanup)return;
+    const controller=new AbortController(),opts={signal:controller.signal};
+    const links=all('#contact .links a'),labels=links.map(a=>a.textContent);
+    links.forEach(a=>a.textContent=a.textContent.replace(/\s*↗$/,''));
+    const effects=new WeakMap();
+    function pulse(el,property,peak){
+      effects.get(el)?.cancel();
+      const base=property==='color'?getComputedStyle(el).color:'scale(1)';
+      const effect=el.animate([{[property]:base},{[property]:peak,offset:.36},{[property]:base}],
+        {duration:reduced.matches?220:670,easing:'cubic-bezier(.28,.12,.38,1)'});
+      effects.set(el,effect);
+    }
+    for(const el of all('.brand,.timeline h3')){
+      el.addEventListener('click',()=>pulse(el,'color',el=== $('.brand')?'#b5482d':'#BF592E'),opts);
+    }
+    for(const el of all('.grid img,.mountains')){
+      el.addEventListener('click',()=>{if(!reduced.matches)pulse(el,'transform','scale(1.035)')},opts);
+    }
+
+    // Reuse the shuffled originals and viewer. Each strip has an independent velocity.
+    const gallery=$('#frames .reveal');
+    function stream(parity){
+      const windowEl=document.createElement('div'),belt=document.createElement('div');
+      windowEl.className='stream';
+      windowEl.append(belt);gallery.append(windowEl);
+      const items=photos.map((_,i)=>i).filter(i=>i%2===parity);
+      const drift=parity ? .014 : -.014;
+      let phase=0,span=0,drag=null,speed=drift,blockUntil=0;
+      for(let copy=0;copy<4;copy++)for(const i of items){
+        const b=rail.children[i+size].cloneNode(true);
+        if(copy!==1){b.tabIndex=-1;b.setAttribute('aria-hidden','true')}
+        b.addEventListener('click',e=>{
+          if(e.detail&&performance.now()<blockUntil)return;
+          show(i);modal.showModal();
+        });
+        belt.append(b);
+      }
+      function draw(){
+        if(!span)return;
+        phase=((phase%span)+span)%span;
+        belt.style.transform='translate3d('+(phase-2*span)+'px,0,0)';
+      }
+      function resize(){
+        const width=belt.children[items.length].getBoundingClientRect().left-belt.children[0].getBoundingClientRect().left;
+        if(!width)return;
+        phase=span?phase*width/span:width-(parity?innerWidth*.37:innerWidth*.1);
+        span=width;draw();
+      }
+      resize();
+      const observer=new ResizeObserver(resize);
+      observer.observe(belt);
+      windowEl.onpointerdown=e=>{
+        if(!e.isPrimary||e.button!==0)return;
+        drag={id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp,moved:false};
+        speed=0;blockUntil=0;
+      };
+      windowEl.onpointermove=e=>{
+        if(!drag||e.pointerId!==drag.id)return;
+        const dx=e.clientX-drag.x;
+        if(!drag.moved){
+          if(Math.abs(dx)<5)return;
+          if(Math.abs(dx)<Math.abs(e.clientY-drag.y)){drag=null;return}
+          windowEl.setPointerCapture(e.pointerId);drag.moved=true;
+        }
+        phase+=dx;
+        speed=.35*speed+.65*Math.max(-2,Math.min(2,dx/Math.max(5,e.timeStamp-drag.t)));
+        drag.x=e.clientX;drag.t=e.timeStamp;draw();
+      };
+      windowEl.onpointerup=windowEl.onpointercancel=windowEl.onlostpointercapture=e=>{
+        if(!drag||e.pointerId!==drag.id)return;
+        if(e.type==='lostpointercapture'&&e.target!==windowEl)return;
+        if(drag.moved)blockUntil=performance.now()+350;
+        if(reduced.matches||e.type==='pointercancel'||e.timeStamp-drag.t>90)speed=0;
+        drag=null;
+      };
+      return {step(dt){
+        if(drag)return;
+        speed=drift+(speed-drift)*Math.exp(-dt/205);
+        phase+=dt*speed;draw();
+      },dispose(){observer.disconnect();windowEl.remove()}};
+    }
+    const strips=[stream(0),stream(1)];
+    let active=false,raf=0,prev=0;
+    function animate(now){
+      const dt=prev?Math.min(48,now-prev):0;
+      prev=now;strips.forEach(s=>s.step(dt));raf=requestAnimationFrame(animate);
+    }
+    function refresh(){
+      cancelAnimationFrame(raf);prev=0;
+      if(active&&!document.hidden&&!modal.open&&!reduced.matches)raf=requestAnimationFrame(animate);
+    }
+    const watch=new IntersectionObserver(([entry])=>{active=entry.isIntersecting;refresh()});
+    watch.observe($('#frames'));
+    document.addEventListener('visibilitychange',refresh,opts);
+    modal.addEventListener('close',refresh,opts);
+    gallery.addEventListener('click',refresh,opts);
+    reduced.addEventListener('change',refresh,opts);
+    cleanup=()=>{
+      controller.abort();watch.disconnect();cancelAnimationFrame(raf);
+      strips.forEach(s=>s.dispose());links.forEach((a,i)=>a.textContent=labels[i]);
+      toggle(false);measure();track();
+    };
+    track();
+  }
+  phone.addEventListener('change',configure);configure();
+});
+</script>
 </body></html>
