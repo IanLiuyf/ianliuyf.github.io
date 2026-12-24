@@ -12,6 +12,8 @@
 <script src="gallery.js" defer></script><script src="site.js" defer></script>
 <style media="(pointer:coarse) and (max-width:739px), (pointer:coarse) and (max-height:500px) and (max-width:960px)">
   :root{scroll-snap-type:y mandatory;overscroll-behavior-y:none}
+  :root.phone-turn{scroll-snap-type:none;scroll-behavior:auto}
+  header,main,footer,.stream,.stream button{touch-action:pinch-zoom}
   section,footer{min-height:0;height:100vh;height:100dvh;scroll-snap-align:start;scroll-snap-stop:always}
   header{height:70px}
   .menu{display:block}
@@ -38,11 +40,11 @@
   #frames{align-items:start;padding:calc(76px + 4dvh) 0 0}
   #frames .toolbar{margin:0 0 6dvh;text-align:left}
   #frames .controls,#frames .viewport,dialog .toolbar{display:none}
-  .stream{overflow:clip;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
+  .stream{overflow:clip;user-select:none;-webkit-user-select:none}
   .stream+.stream{margin-top:12px}
   .stream>div{display:flex;width:max-content;gap:12px;will-change:transform}
-  .stream button{flex:none;touch-action:pan-y pinch-zoom}
-  .stream img{display:block;width:auto;height:min(29dvh,60vw);border-radius:13px;pointer-events:none}
+  .stream button{flex:none}
+  .stream img{display:block;width:auto;height:min(20dvh,44vw);border-radius:13px;pointer-events:none}
   #interests{padding-block:78px 4dvh}
   .grid img{max-height:20dvh;object-fit:contain}
   @media(max-height:660px){
@@ -73,6 +75,8 @@
     .timeline time,.timeline small,.timeline span{font-size:clamp(9px,1.45vw,12px)}
     .timeline li:not(:last-child) i:after{height:calc(100% - 18px);top:calc(50% + 9px)}
     #frames{padding-top:54px}
+    .stream img{height:17dvh}
+    .stream+.stream{margin-top:2dvh}
     #frames .toolbar{margin-bottom:3dvh}
     #interests .grid{grid-template-columns:repeat(3,1fr)}
     .grid article{display:grid;justify-items:center;gap:6px}
@@ -146,16 +150,63 @@ document.addEventListener('DOMContentLoaded',()=>{
       el.addEventListener('click',()=>{if(!reduced.matches)pulse(el,'transform','scale(1.035)')},opts);
     }
 
+    // Lock the axis once. A flick and a long drag both advance one sheet.
+    const root=document.documentElement,capture={...opts,capture:true};
+    let gesture=null,turn=0,ignoreClick=false;
+    function finishTurn(){
+      cancelAnimationFrame(turn);turn=0;
+      root.classList.remove('phone-turn');
+    }
+    function flip(direction){
+      if(turn)return;
+      const from=scrollY;
+      const nearest=pages.reduce((a,b)=>Math.abs(b.offsetTop-from)<Math.abs(a.offsetTop-from)?b:a);
+      const dest=pages[pages.indexOf(nearest)+direction]||nearest;
+      if(dest.offsetTop===from)return;
+      root.classList.add('phone-turn');
+      const startTime=performance.now();
+      function step(now){
+        const t=reduced.matches?1:Math.min(1,Math.max(0,(now-startTime)/560));
+        const ease=t*t*t*(10+t*(6*t-15));
+        window.scrollTo({top:from+(dest.offsetTop-from)*ease,behavior:'instant'});
+        if(t<1)turn=requestAnimationFrame(step);
+        else finishTurn();
+      }
+      turn=requestAnimationFrame(step);
+    }
+    document.addEventListener('pointerdown',e=>{
+      ignoreClick=false;gesture=null;
+      if(!e.isPrimary||e.pointerType!=='touch'||modal.open||window.visualViewport?.scale>1)return;
+      gesture={id:e.pointerId,x:e.clientX,y:e.clientY};
+    },capture);
+    function detect(e){
+      if(!gesture||gesture.id!==e.pointerId)return;
+      const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;
+      if(Math.max(Math.abs(dx),Math.abs(dy))<4)return;
+      gesture=null;
+      if(Math.abs(dx)>=Math.abs(dy))return;
+      ignoreClick=true;
+      toggle(false);
+      flip(dy<0?1:-1);
+    }
+    document.addEventListener('pointermove',detect,capture);
+    document.addEventListener('pointerup',e=>{detect(e);gesture=null},capture);
+    document.addEventListener('pointercancel',()=>{gesture=null},capture);
+    document.addEventListener('click',e=>{
+      if(ignoreClick&&e.detail){e.preventDefault();e.stopImmediatePropagation();ignoreClick=false}
+      else if(e.target.closest('a[href^="#"]')&&turn)finishTurn();
+    },capture);
+
     // Reuse the shuffled originals and viewer. Each strip has an independent velocity.
     const gallery=$('#frames .reveal');
-    function stream(parity){
+    function stream(row){
       const windowEl=document.createElement('div'),belt=document.createElement('div');
       windowEl.className='stream';
       windowEl.append(belt);gallery.append(windowEl);
-      const items=photos.map((_,i)=>i).filter(i=>i%2===parity);
-      const drift=parity ? .014 : -.014;
+      const items=photos.map((_,i)=>i).filter(i=>i%3===row);
+      const drift=row===1 ? .014 : -.014;
       let phase=0,span=0,drag=null,speed=drift,blockUntil=0;
-      for(let copy=0;copy<4;copy++)for(const i of items){
+      for(let copy=0;copy<6;copy++)for(const i of items){
         const b=rail.children[i+size].cloneNode(true);
         if(copy!==1){b.tabIndex=-1;b.setAttribute('aria-hidden','true')}
         b.addEventListener('click',e=>{
@@ -172,7 +223,7 @@ document.addEventListener('DOMContentLoaded',()=>{
       function resize(){
         const width=belt.children[items.length].getBoundingClientRect().left-belt.children[0].getBoundingClientRect().left;
         if(!width)return;
-        phase=span?phase*width/span:width-(parity?innerWidth*.37:innerWidth*.1);
+        phase=span?phase*width/span:width-innerWidth*[.1,.37,.22][row];
         span=width;draw();
       }
       resize();
@@ -185,6 +236,7 @@ document.addEventListener('DOMContentLoaded',()=>{
       };
       windowEl.onpointermove=e=>{
         if(!drag||e.pointerId!==drag.id)return;
+        if(ignoreClick){drag=null;return}
         const dx=e.clientX-drag.x;
         if(!drag.moved){
           if(Math.abs(dx)<5)return;
@@ -208,7 +260,7 @@ document.addEventListener('DOMContentLoaded',()=>{
         phase+=dt*speed;draw();
       },dispose(){observer.disconnect();windowEl.remove()}};
     }
-    const strips=[stream(0),stream(1)];
+    const strips=[stream(0),stream(1),stream(2)];
     let active=false,raf=0,prev=0;
     function animate(now){
       const dt=prev?Math.min(48,now-prev):0;
@@ -225,7 +277,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     gallery.addEventListener('click',refresh,opts);
     reduced.addEventListener('change',refresh,opts);
     cleanup=()=>{
-      controller.abort();watch.disconnect();cancelAnimationFrame(raf);
+      finishTurn();controller.abort();watch.disconnect();cancelAnimationFrame(raf);
       strips.forEach(s=>s.dispose());links.forEach((a,i)=>a.textContent=labels[i]);
       toggle(false);measure();track();
     };
