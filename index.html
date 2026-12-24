@@ -13,6 +13,8 @@
 <style media="(pointer:coarse) and (max-width:739px), (pointer:coarse) and (max-height:500px) and (max-width:960px)">
   :root{scroll-snap-type:y mandatory;overscroll-behavior-y:none}
   /* Let the browser move each page as one surface. */
+  :root.paging{scroll-snap-type:none;overflow-anchor:none}
+  .ready .sliding .reveal{opacity:1;transform:none;transition:none}
   header.solid{backdrop-filter:none}
   section>.desk,section>.reveal,.cities,.campus,.mountains{animation:none}
   .reveal{transition:opacity .42s ease,transform .5s cubic-bezier(.2,.7,.2,1)}
@@ -34,7 +36,7 @@
   nav.open{opacity:1;visibility:visible;pointer-events:auto;transform:none;transition-delay:0s}
   header:has(.open){background:var(--paper);color:var(--ink)}
   header .brand:hover,header.dark .brand:hover,.timeline h3:hover{color:inherit}
-  .brand,.timeline h3,#name,#experience h2,#education h2,#photography h2,#interests h2,.grid h3,.grid img,.mountains{cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .brand,.timeline h3,#name,#experience h2,#education h2,#photography h2,#frames h2,#interests h2,.grid h3,.grid img,.mountains{cursor:pointer;-webkit-tap-highlight-color:transparent}
   #experience{padding:76px 5vw min(16dvh,33vw)}
   #experience h2,#interests h2{font-size:clamp(32px,5.6dvh,46px)}
   .timeline{margin-top:2dvh;height:min(60dvh,calc(77dvh - 86px));display:grid;grid-template-rows:repeat(5,1fr);grid-template-columns:1fr}
@@ -141,39 +143,63 @@ document.addEventListener('DOMContentLoaded',()=>{
     const links=all('#contact .links a'),labels=links.map(a=>a.textContent);
     links.forEach(a=>a.textContent=a.textContent.replace(/\s*↗$/,''));
     const effects=new WeakMap();
-    function pulse(el,property,peak){
-      effects.get(el)?.cancel();
-      const base=property==='color'?getComputedStyle(el).color:'scale(1)';
-      const effect=el.animate([{[property]:base},{[property]:peak,offset:.36},{[property]:base}],
-        {duration:reduced.matches?220:670,easing:'cubic-bezier(.28,.12,.38,1)'});
-      effects.set(el,effect);
-    }
-    const brand=$('.brand');
-    brand.addEventListener('click',()=>pulse(brand,'color','#b5482d'),opts);
-    for(const el of all('.timeline h3,#name,#experience h2,#education h2,#photography h2,#interests h2,.grid h3')){
+    // Shared timing keeps the image and type responses in sync.
+    function bindTap(el,color,zoom){
       el.addEventListener('click',()=>{
         effects.get(el)?.cancel();
-        const rest={color:getComputedStyle(el).color,scale:'1'};
-        const lit={color:'#BF592E',scale:reduced.matches?'1':'1.035'};
+        const rest={},peak={};
+        if(color){rest.color=getComputedStyle(el).color;peak.color=color}
+        if(zoom&&!reduced.matches){rest.scale='1';peak.scale='1.035'}
+        if(!color&&reduced.matches)return;
         effects.set(el,el.animate([
-          {...rest,easing:'ease-out'},{...lit,offset:.26},
-          {...lit,offset:.52,easing:'ease-in-out'},rest
-        ],{duration:reduced.matches?450:950}));
+          {...rest,easing:'ease-out'},{...peak,offset:.37,easing:'ease-in-out'},rest
+        ],{duration:reduced.matches?300:800}));
       },opts);
     }
-    for(const el of all('.grid img,.mountains')){
-      el.addEventListener('click',()=>{if(!reduced.matches)pulse(el,'transform','scale(1.035)')},opts);
-    }
+    bindTap($('.brand'),'#b5482d',false);
+    for(const el of all('.timeline h3,#name,#experience h2,#education h2,#photography h2,#frames h2,#interests h2,.grid h3'))bindTap(el,'#BF592E',true);
+    for(const el of all('.grid img,.mountains'))bindTap(el,null,true);
 
     // Lock the axis once. A flick and a long drag both advance one sheet.
     const capture={...opts,capture:true};
     let gesture=null,ignoreClick=false;
+    let settle=null;
     function flip(direction){
+      if(settle)return;
       const from=scrollY;
       const nearest=pages.reduce((a,b)=>Math.abs(b.offsetTop-from)<Math.abs(a.offsetTop-from)?b:a);
       const dest=pages[pages.indexOf(nearest)+direction]||nearest;
-      // One native scroll per swipe. Keep snapping active and avoid per-frame layout reads.
-      if(dest.offsetTop!==from)window.scrollTo({top:dest.offsetTop,behavior:reduced.matches?'instant':'smooth'});
+      const target=dest.offsetTop;
+      if(target===from)return;
+      if(reduced.matches||!dest.animate){
+        window.scrollTo({top:target,behavior:'instant'});return;
+      }
+      // Slide only the two visible sheets. Commit the scroll position once at rest.
+      const root=document.documentElement;
+      root.classList.add('paging');
+      const pair=[nearest,dest];
+      const motion=pair.map(page=>{
+        page.classList.add('sliding');
+        return page.animate([
+          {transform:'translate3d(0,0,0)'},
+          {transform:'translate3d(0,'+(from-target)+'px,0)'}
+        ],{duration:820,easing:'cubic-bezier(.32,0,.18,1)',fill:'both'});
+      });
+      const tint=setTimeout(()=>{
+        header.classList.toggle('dark',dest.id==='contact');
+        header.classList.toggle('solid',dest.id!=='home');
+      },370);
+      settle=()=>{
+        clearTimeout(tint);
+        motion[0].onfinish=null;
+        motion.forEach(a=>a.cancel());
+        dest.classList.remove('waiting');
+        window.scrollTo({top:dest.offsetTop,behavior:'instant'});
+        pair.forEach(page=>page.classList.remove('sliding'));
+        root.classList.remove('paging');
+        settle=null;track();
+      };
+      motion[0].onfinish=settle;
     }
     document.addEventListener('pointerdown',e=>{
       ignoreClick=false;gesture=null;
@@ -194,6 +220,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     document.addEventListener('pointerup',e=>{detect(e);gesture=null},capture);
     document.addEventListener('pointercancel',()=>{gesture=null},capture);
     document.addEventListener('click',e=>{
+      if(settle&&!ignoreClick)settle();
       if(ignoreClick&&e.detail){e.preventDefault();e.stopImmediatePropagation();ignoreClick=false}
     },capture);
 
@@ -277,7 +304,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     gallery.addEventListener('click',refresh,opts);
     reduced.addEventListener('change',refresh,opts);
     cleanup=()=>{
-      controller.abort();watch.disconnect();cancelAnimationFrame(raf);
+      settle?.();controller.abort();watch.disconnect();cancelAnimationFrame(raf);
       strips.forEach(s=>s.dispose());links.forEach((a,i)=>a.textContent=labels[i]);
       toggle(false);measure();track();
     };
