@@ -14,5 +14,14 @@ const photos = [
   ["p12.webp","On the ridge",2200,1237],
   ["p13.webp","A mural above the bench",2200,1238],
   ["p14.webp","Under the sails",2200,1237],
-  ["p15.webp","Courtyard in ochre",2200,1237]
+  ["p15.webp","Courtyard in ochre",2200,1237],
+  ["p16.webp","A heron among golden reeds",1920,1280],
+  ["p17.webp","Library windows glowing across the campus plaza",2048,1152],
+  ["p18.webp","An autumn walkway leading to a columned hall",2048,1151],
+  ["p19.webp","A branch crossing a circular garden window",2048,1379],
+  ["p20.webp","Coins glinting beneath green ripples",2048,1252],
+  ["p21.webp","A stone guardian among bamboo",1480,2048],
+  ["p22.webp","An illuminated pagoda above a misty lake",2048,1365],
+  ["p23.webp","A tiled gateway surrounded by woodland",2048,1365],
+  ["p24.webp","A stone lion beneath sunlit maple leaves",1365,2047]
 ];
